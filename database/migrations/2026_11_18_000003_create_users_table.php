@@ -6,9 +6,6 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('users', function (Blueprint $table) {
@@ -17,7 +14,17 @@ return new class extends Migration
             $table->string('email')->unique();
             $table->timestamp('email_verified_at')->nullable();
             $table->string('password');
+
+            // admin_branch | agency | region
+            $table->string('role', 20)->default('agency')->index();
+            $table->foreignId('branch_id')->nullable()->constrained('branches')->nullOnDelete();
+            $table->foreignId('agency_id')->nullable()->constrained('agencies')->nullOnDelete();
+            $table->boolean('is_active')->default(true);
+
             $table->rememberToken();
+            // Audit: nama user yang membuat & terakhir mengubah
+            $table->string('created_by', 100)->nullable();
+            $table->string('updated_by', 100)->nullable();
             $table->timestamps();
         });
 
@@ -37,13 +44,10 @@ return new class extends Migration
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
-        Schema::dropIfExists('users');
-        Schema::dropIfExists('password_reset_tokens');
         Schema::dropIfExists('sessions');
+        Schema::dropIfExists('password_reset_tokens');
+        Schema::dropIfExists('users');
     }
 };
